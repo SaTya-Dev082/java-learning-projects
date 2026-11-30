@@ -1991,6 +1991,130 @@ jcmd <pid> Thread.print
 
 **ចំណុចគន្លឹះ៖** Java pass-by-value; References ច្រើនអាចទៅ Object តែមួយ; Method បញ្ចប់មិនធានា Object បាត់; Reachability និង GC timing ខុសគ្នា; បិទ resources ដាច់ពី GC។
 
+## 18. Threads មូលដ្ឋាន និង Lifecycle
+
+**និយមន័យ៖** Thread ជាលំហូរប្រតិបត្តិក្នុង Process។ Threads ក្នុង JVM ចែករំលែក Heap ប៉ុន្តែមាន Stack ផ្ទាល់ខ្លួន។
+**កូដ៖** `runtime/threads/StartJoinDemo.java`, `InterruptDemo.java`, `WorkerFailureDemo.java`។ Run ដាច់ពីគ្នាដើម្បីអានងាយ។
+
+### 18.1. Concurrency និង Parallelism
+
+**និយមន័យ៖** Concurrency ជាការងារច្រើនរីកចម្រើនក្នុងពេលត្រួតគ្នា; Parallelism ជាការប្រតិបត្តិព្រមគ្នា។
+
+```java
+Thread worker = new Thread(() -> System.out.println("Worker"));
+worker.start();
+System.out.println("Main"); // លំដាប់ Main/Worker មិនធានា
+```
+
+**ចំណាំ៖** Threads ច្រើនមិនធានាថាកំពុងប្រតិបត្តិព្រមគ្នា ឬលឿនជាងមុន។
+
+### 18.2. Runnable និង Thread
+
+**និយមន័យ៖** Runnable កំណត់ការងារ run() ដែល Return void; Thread ផ្ដល់លំហូរប្រតិបត្តិ។
+
+```java
+Runnable task = () -> System.out.println(Thread.currentThread().getName());
+Thread worker = new Thread(task, "report-worker");
+```
+
+### 18.3. run vs start
+
+**និយមន័យ៖** run ជាការហៅ Method លើ Thread អ្នកហៅ; start ចាប់ផ្ដើម Thread ថ្មី។
+
+```java
+worker.run();   // task runs on current caller
+worker.start(); // task runs on worker
+```
+
+**ចំណាំ៖** Thread Object មួយ start បានម្ដង; លើកទី២បោះ IllegalThreadStateException។
+
+### 18.4. join និង Completion
+
+**និយមន័យ៖** join រង់ចាំ Thread គោលដៅបញ្ចប់; successful join ទៅ Thread ដែលបញ្ចប់ផ្ដល់ visibility តាម Happens-before។
+
+```java
+worker.start();
+worker.join();
+System.out.println("Worker terminated");
+```
+
+**ចំណាំ៖** join Return មិនបញ្ជាក់ថា Task ជោគជ័យទេ; Worker អាចបញ្ចប់ដោយ Exception។ join អាចបោះ InterruptedException បើអ្នករង់ចាំត្រូវ interrupt។
+
+### 18.5. sleep
+
+**និយមន័យ៖** ផ្អាក Thread បច្ចុប្បន្នតាមរយៈពេលស្នើ; ភ្ញាក់មកប្រតិបត្តិអាចយឺតជាង។
+
+```java
+Thread.sleep(500);
+```
+
+**ចំណាំ៖** មិនប្រើសម្រាប់ទាយថាការងារផ្សេងបានចប់។ មិន release Monitor Locks ដែលកំពុងកាន់។
+
+### 18.6. Lifecycle States
+
+**និយមន័យ៖** NEW មិនទាន់ start; RUNNABLE អាច Schedule/កំពុង Run; BLOCKED រង់ចាំ Monitor; WAITING រង់ចាំគ្មាន Timeout; TIMED_WAITING មាន Timeout; TERMINATED បានបញ្ចប់។
+
+```java
+Thread.State snapshot = worker.getState();
+```
+
+**ចំណាំ៖** Snapshot អាចប្ដូរភ្លាម; មិនប្រើ polling state ជំនួស synchronization។
+
+### 18.7. Cooperative Interruption
+
+**និយមន័យ៖** interrupt ជាសំណើ មិនមែនសម្លាប់ Thread ភ្លាមៗ; Task ត្រូវពិនិត្យ status ឬឆ្លើយតប Exception។
+
+```java
+worker.interrupt();
+// ក្នុង Task ដែលរត់ជាបន្តបន្ទាប់:
+// while (!Thread.currentThread().isInterrupted()) { ... }
+```
+
+**ចំណាំ៖** កុំប្រើ Thread.stop; បើ task មិនសហការវាអាចបន្ត។ interrupt មិនធានាថា I/O គ្រប់ API ត្រូវបញ្ឈប់ដូចគ្នា។
+
+### 18.8. InterruptedException និង Cleanup
+
+**និយមន័យ៖** sleep/wait/join អាចបោះ InterruptedException ហើយ Clear Interrupt Status; គួរ Propagate ឬ restore ហើយបញ្ចប់តាមកិច្ចសន្យា។
+
+```java
+try {
+    Thread.sleep(1000);
+} catch (InterruptedException exception) {
+    Thread.currentThread().interrupt();
+    // ចាកចេញពី Task កុំបន្តដោយមិនគិត
+} finally {
+    // សម្អាតធនធាន
+}
+```
+
+**ចំណាំ៖** ក្នុង InterruptDemo, CountDownLatch គ្រាន់តែជួយ coordination ដើម្បីកុំទាយលំដាប់ដោយ sleep; នឹងរៀនលម្អិតក្រោយ។
+
+### 18.9. Daemon Threads
+
+**និយមន័យ៖** Daemon មិនរក្សា JVM ឱ្យរស់ដោយខ្លួនឯងទេ។
+
+```java
+worker.setDaemon(true); // មុន start
+worker.start();
+```
+
+**ចំណាំ៖** កុំទុកការងារ Save Order សំខាន់ឱ្យ daemon ហើយសន្មតថានឹងចប់ពេល JVM shutdown។ Demo join daemon ដើម្បីមើល output បានច្បាស់។
+
+### 18.10. Worker Exceptions
+
+**និយមន័យ៖** Exception ក្នុង Worker មិនលោតទៅ catch នៅ Main ដោយស្វ័យប្រវត្តិ; គ្រប់គ្រងក្នុង task ឬតាម failure-reporting mechanism។
+
+```java
+worker.setUncaughtExceptionHandler((thread, error) -> {
+    System.err.println(thread.getName() + ": " + error.getMessage());
+});
+worker.start();
+```
+
+**ចំណាំ៖** Handler រាយការណ៍បរាជ័យ មិនកែទៅជាជោគជ័យ។ WorkerFailureDemo រក្សាបញ្ហាក្នុង AtomicReference ជាជំនួយ Thread-safe; Atomics/Future នឹងរៀនលម្អិតពេលក្រោយ។
+
+**ចំណុចគន្លឹះ៖** run មិនចាប់ផ្ដើម Thread ថ្មី; join រង់ចាំបញ្ចប់; interrupt ជាកិច្ចសហការ; Worker failure មិនត្រូវ Main catch ដោយផ្ទាល់។ ការចែករំលែក Mutable State ត្រូវការការពារ ដែលជាផ្នែកបន្ទាប់។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។

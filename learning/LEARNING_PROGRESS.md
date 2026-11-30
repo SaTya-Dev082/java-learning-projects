@@ -118,3 +118,13 @@
 - Small demos: runtime/memory/ReferenceDemo and CacheDemo; verified by compilation, execution and javap bytecode inspection.
 - Note: SHORT_DEFINITIONS_KH.md section 17. Next topic: Threads/Concurrency, separate implementation.
 - No forced GC, resource exhaustion, dumps or attachments to external processes.
+
+## Threads basics - implementation
+
+- Theory covered: Runnable, start/run, join, sleep, states, interruption, daemon threads and worker failures.
+- Learner answered run/join correctly; interruption-as-request and worker exception isolation were corrected and should be reviewed in the demos.
+- Added three short demos in runtime/threads; python3 scripts/check-threads.py compiles and verifies them without sleep-based coordination guesses.
+- Note section 18 and README explain flow, expected results and the coordination/result holders introduced only as helpers.
+- Next: shared-state thread safety and synchronization. Executors/Futures/Virtual Threads remain later topics.
+- Independent practice completion is not confirmed.
+- Detailed equals/hashCode and Immutability were explained with syntax in chat; user explicitly requested no additional implementation for those two topics.
