@@ -1,6 +1,6 @@
 # កំណត់ត្រាសង្ខេប — Java → Spring → Spring Boot
 
-បានធ្វើបច្ចុប្បន្នភាព៖ 2026-11-20។ គ្របដណ្ដប់ Java OOP, Exception Handling, Generics និង Collections។ Collections ចំណុច 6–12 រៀនតាម note និងកូដតាមសំណើអ្នករៀន។
+បានធ្វើបច្ចុប្បន្នភាព៖ 2026-11-30។ គ្របដណ្ដប់ Java OOP, Exception Handling, Generics, Collections និង Modern Java ទាំង៦ផ្នែក។ Collections ចំណុច 6–12 រៀនតាម note និងកូដតាមសំណើអ្នករៀន។
 នេះមិនមែនជាការបញ្ជាក់ថាអ្នករៀនបានអនុវត្តដោយខ្លួនឯងគ្រប់ចំណុចទេ។
 
 **របៀបអាន៖** ឧទាហរណ៍ខ្លះជា Class ពេញ ខ្លះជា Method ឬ Statements ដែលត្រូវដាក់ក្នុង Class/main ដែលពាក់ព័ន្ធ។ Class ឈ្មោះដូចគ្នាក្នុងមេរៀនផ្សេងគ្នាជាឧទាហរណ៍ដាច់ដោយឡែក មិនត្រូវ Copy ទាំងអស់ក្នុង File តែមួយទេ។ Collection examples ប្រើ `java.util.List` និង `java.util.ArrayList`; file examples ប្រើ imports ពី `java.io` និង `java.nio.file` តាមកូដ Project។
@@ -1295,8 +1295,548 @@ tasks.offer("Pack 2 Coffee"); // បន្ថែមក្រោយ reservation �
 
 **ចំណុចគន្លឹះ៖** List រក្សាលំដាប់/ស្ទួន; Set រក្សា uniqueness; Map lookup តាម Key; Queue/Deque គ្រប់គ្រងការយកការងារ។ រក្សា keys ឱ្យ stable, លុបដោយ iterator/removeIf, បែងចែក copies ពី views និង unmodifiable ពី deep immutability។
 
+## 11. Lambda Expressions
+
+**និយមន័យ៖** Lambda ជាការអនុវត្តខ្លីសម្រាប់ Functional Interface ដែលផ្ដល់ទៅ Method/Variable ជា Logic។
+**កូដ៖** `modern/LambdaDemo.java`។
+
+### 11.1. Parameters និង Body
+
+**និយមន័យ៖** `->` បំបែក Parameters ពី Body; អាចគ្មាន មួយ ឬច្រើន Parameters។
+
+```java
+Supplier<String> greeting = () -> "Hello";
+Predicate<Integer> positive = n -> n > 0;
+BinaryOperator<Integer> sum = (a, b) -> a + b;
+```
+
+**ចំណាំ៖** Parameter មួយ inferred type អាចមិនដាក់ parentheses; បើសរសេរប្រភេទ ត្រូវដាក់ `(Integer n)`។
+
+### 11.2. Expression vs Block និង Target Type
+
+**និយមន័យ៖** Expression Body ផ្ដល់តម្លៃដោយផ្ទាល់; Block ដែលត្រូវផ្ដល់តម្លៃត្រូវមាន return តាមផ្លូវដែលបញ្ចប់ធម្មតា។
+
+```java
+Predicate<Integer> positive = n -> { return n > 0; };
+Consumer<String> print = text -> System.out.println(text);
+// var f = n -> n; // Compile error: គ្មាន target type
+```
+
+**ចំណាំ៖** Predicate Return boolean មិនមែន Integer។ Consumer Return void។
+
+### 11.3. Variable Capture និង Effectively Final
+
+**និយមន័យ៖** Lambda ប្រើ Local Variable ខាងក្រៅដែលជា final ឬមិនត្រូវបាន reassign ក្រោយ initialize។
+
+```java
+int minimum = 5;
+Predicate<Integer> enough = stock -> stock >= minimum;
+// minimum = 10; // ធ្វើឱ្យ capture ខាងលើ Compile មិនបាន
+```
+
+**ចំណាំ៖** Final Reference មិនមានន័យថា Object Immutable។ ការកែ List ដែល Capture ជា Side Effect និងមិន Thread-safe ដោយស្វ័យប្រវត្តិ។
+
+### 11.4. Lambda ជាមួយ Collections
+
+**និយមន័យ៖** Lambda ផ្ដល់ Logic; Collection Method សម្រេចថា Logic នោះប្រើធ្វើអ្វី។
+
+```java
+names.forEach(name -> System.out.println(name));
+names.removeIf(name -> name.isBlank());
+codes.replaceAll(code -> code.trim().toUpperCase(Locale.ROOT));
+prices.sort((a, b) -> Integer.compare(a, b));
+```
+
+**ចំណុចគន្លឹះ៖** removeIf true → លុប; filter true → រក្សាក្នុងលទ្ធផល។ កុំកែ structure ដើមក្នុង forEach។ Logic វែងគួរដកទៅ Method មានឈ្មោះច្បាស់។
+
+## 12. Functional Interfaces និង Method References
+
+**និយមន័យ៖** Interface ដែលមាន Abstract Method មួយតាមច្បាប់ Java; Lambda ឬ Method Reference ផ្ដល់ការអនុវត្ត។
+**កូដ៖** `modern/FunctionalInterfacesDemo.java`។
+
+### 12.1. Custom Functional Interface
+
+**និយមន័យ៖** កិច្ចសន្យាផ្ទាល់ខ្លួន; Annotation ជួយ Compiler ពិនិត្យ តែមិនចាំបាច់សម្រាប់ Lambda។
+
+```java
+@FunctionalInterface
+interface DiscountPolicy { long apply(long cents); }
+DiscountPolicy policy = amount -> amount;
+```
+
+**ចំណាំ៖** default/static methods មាន Body មិនរាប់ជា Abstract Methods; public Object method signatures ក៏មិនរាប់តាមច្បាប់នេះ។
+
+### 12.2. Predicate និង Short-circuit
+
+**និយមន័យ៖** ទទួល T → boolean តាម test; ផ្សំដោយ and/or/negate។
+
+```java
+Predicate<String> notNull = value -> value != null;
+Predicate<String> valid = notNull.and(value -> !value.isBlank());
+boolean accepted = valid.test(null); // false
+```
+
+**ចំណាំ៖** and ទី១ false រំលងទី២; or ទី១ true រំលងទី២។ negate បញ្ច្រាស boolean។ Predicate មិនបោះ validation error ដោយស្វ័យប្រវត្តិ។
+
+### 12.3. Function និង Composition
+
+**និយមន័យ៖** Function<T,R> ទទួល T → R តាម apply។
+
+```java
+Function<String, String> trim = String::trim;
+Function<String, Integer> length = String::length;
+int a = trim.andThen(length).apply(" Tea "); // 3
+int b = length.compose(trim).apply(" Tea "); // 3
+Function<String, String> same = Function.identity();
+```
+
+**ចំណាំ៖** andThen: current → next; compose: before → current។ ប្រើ Product → DTO ឬ Stream.map។
+
+### 12.4. Consumer
+
+**និយមន័យ៖** ទទួល T → void តាម accept សម្រាប់សកម្មភាព។
+
+```java
+Consumer<String> log = System.out::println;
+log.andThen(value -> System.out.println("Audit: " + value)).accept("Created");
+```
+
+**ចំណាំ៖** Input ដដែលទៅទាំងពីរ; ទី១បោះ Exception → ទី២មិនដំណើរការ។
+
+### 12.5. Supplier
+
+**និយមន័យ៖** គ្មាន Input → T តាម get; អាច defer ការគណនាទៅពេលត្រូវការ។
+
+```java
+Supplier<List<String>> create = ArrayList::new;
+List<String> names = create.get();
+```
+
+**ចំណាំ៖** មិនធានា fresh Object ឬ Cache; មិន Async។ Body ដំណើរការពេល get ត្រូវហៅ។
+
+### 12.6. UnaryOperator និង BinaryOperator
+
+**និយមន័យ៖** UnaryOperator<T>: T → T; BinaryOperator<T>: T,T → T តាម apply។
+
+```java
+UnaryOperator<String> normalize = s -> s.trim().toUpperCase(Locale.ROOT);
+BinaryOperator<Integer> sum = Math::addExact;
+int quantity = sum.apply(10, 5); // 15
+```
+
+**ការប្រើប្រាស់៖** replaceAll, Map.merge និង Stream.reduce។ addExact បោះ Exception ពេល overflow។
+
+### 12.7. Bi-Interfaces និង Primitive Variants
+
+**និយមន័យ៖** BiPredicate/BiFunction/BiConsumer ទទួល Parameters ពីរ; Primitive variants កាត់បន្ថយ boxing។
+
+```java
+BiPredicate<Integer, Integer> enough = (stock, requested) -> requested > 0 && stock >= requested;
+BiFunction<String, Integer, String> label = (code, stock) -> code + ":" + stock;
+BiConsumer<String, Integer> display = (code, stock) -> System.out.println(label.apply(code, stock));
+IntPredicate positive = n -> n > 0;
+ToIntFunction<String> length = String::length;
+```
+
+### 12.8. Method References ទាំង៤
+
+**និយមន័យ៖** យោង Method/Constructor ដែលមានស្រាប់ ដោយ signature ត្រូវនឹង Functional Interface។
+
+```java
+Function<String, Integer> parse = Integer::parseInt; // static
+Consumer<String> print = System.out::println;       // existing object
+Function<String, Integer> length = String::length;  // input becomes receiver
+Supplier<List<String>> create = ArrayList::new;     // constructor
+String text = "Coffee";
+Supplier<Integer> bound = text::length;             // existing text; no input
+```
+
+**ចំណាំ៖** មិនដាក់ `()` ក្រោយ Method Reference។ String::length ទទួល String; text::length ប្រើ text ដែលមានស្រាប់។
+
+### 12.9. Exceptions, Null និង Side Effects
+
+**និយមន័យ៖** Functional Interface កំណត់កិច្ចសន្យា មិនធានា Null Safety, Pure Function ឬ Thread Safety។
+
+```java
+@FunctionalInterface
+interface CheckedLoader<T> { T load() throws java.io.IOException; }
+```
+
+**ចំណាំ៖** Function.apply មិន declare checked IOException; Lambda ត្រូវដោះស្រាយ ឬប្រើ custom checked contract។ កុំ catch ហើយលាក់កំហុស។
+**ចំណុចគន្លឹះ៖** ជ្រើសតាម Input/Output; ប្រើ composition ឱ្យច្បាស់; Method Reference ជា syntax ខ្លី មិនមែនការអនុវត្តមានសុវត្ថិភាពបន្ថែម។
+
+## 13. Stream API
+
+**និយមន័យ៖** Pipeline ដំណើរការលើ Elements ពី Source មិនមែនជាកន្លែងផ្ទុកទិន្នន័យ។
+**កូដ៖** `modern/StreamDemo.java`។
+
+### 13.1. Source, Intermediate និង Terminal
+
+**និយមន័យ៖** Source ផ្ដល់ Elements; Intermediate Return Stream; Terminal យកលទ្ធផល និងជំរុញការងារដែលចាំបាច់។
+
+```java
+List<Integer> result = List.of(0, 5, 10).stream()
+        .filter(n -> n > 0).map(n -> n * 2).toList(); // [10, 20]
+```
+
+**Sources៖** collection.stream(), Stream.of(), Stream.empty(), Arrays.stream(array)។
+
+### 13.2. filter និង map
+
+**និយមន័យ៖** filter ប្រើ Predicate រក្សា true; map ប្រើ Function បម្លែង Element មួយទៅលទ្ធផលមួយ។
+
+```java
+List<String> names = products.stream().filter(p -> p.stock() > 0)
+        .map(ProductSummary::name).toList();
+```
+
+**ចំណាំ៖** Pipeline នេះមិនកែបញ្ជីដើម។
+
+### 13.3. flatMap
+
+**និយមន័យ៖** បម្លែង Element ទៅ Stream ហើយបញ្ចូល Streams ខាងក្នុងជាលំដាប់តែមួយ។
+
+```java
+List<String> all = List.of(List.of("Coffee", "Tea"), List.of("Milk"))
+        .stream().flatMap(List::stream).toList();
+```
+
+**ចំណាំ៖** map(List::stream) Return Stream<Stream<String>>; flatMap Return Stream<String>។
+
+### 13.4. distinct, sorted, skip និង limit
+
+**និយមន័យ៖** ដកស្ទួន រៀបលំដាប់ រំលង និងកំណត់ចំនួន។ លំដាប់ Operations ប៉ះពាល់លទ្ធផល។
+
+```java
+List<String> top = products.stream().filter(p -> p.stock() > 0)
+        .sorted(Comparator.comparingLong(ProductSummary::priceCents).thenComparing(ProductSummary::code))
+        .limit(2).map(ProductSummary::name).toList(); // Tea, Milk
+```
+
+**ចំណាំ៖** distinct អាស្រ័យលើ equality។ Sorting អាច buffer Elements; DB filtering/pagination គួរធ្វើនៅ DB ពេលសមស្រប។
+
+### 13.5. Matching, Counting និង Finding
+
+**និយមន័យ៖** anyMatch/allMatch/noneMatch ពិនិត្យលក្ខខណ្ឌ; findFirst/findAny/min/max Return Optional; count Return long។
+
+```java
+boolean any = products.stream().anyMatch(p -> p.stock() == 0);
+Optional<ProductSummary> first = products.stream().findFirst();
+long count = products.stream().count();
+```
+
+**ចំណាំ៖** Empty stream: any=false, all=true, none=true។ findFirst គោរព encounter order បើមាន; findAny មិនធានាទី១។
+
+### 13.6. Collectors និង Mutability
+
+**និយមន័យ៖** collect ប្រមូលតាម Collector; អាចកំណត់ Container ឬបង្កើតអត្ថបទ។
+
+```java
+List<String> mutable = products.stream().map(ProductSummary::name)
+        .collect(Collectors.toCollection(ArrayList::new));
+String joined = products.stream().map(ProductSummary::name).collect(Collectors.joining(", "));
+```
+
+**ចំណាំ៖** Stream.toList មិនអនុញ្ញាត mutation។ Collectors.toList មិនធានា implementation/mutability។ toSet មិនធានាលំដាប់; toCollection(LinkedHashSet::new) រក្សាលំដាប់ជួប។
+
+### 13.7. toMap, groupingBy និង partitioningBy
+
+**និយមន័យ៖** toMap បង្កើត lookup; groupingBy បែងចែកតាម Key; partitioningBy បែងជា true/false។
+
+```java
+Map<String, ProductSummary> lookup = products.stream()
+        .collect(Collectors.toMap(ProductSummary::code, Function.identity()));
+Map<String, Long> counts = products.stream().collect(
+        Collectors.groupingBy(ProductSummary::category, Collectors.counting()));
+Map<Boolean, List<ProductSummary>> groups = products.stream()
+        .collect(Collectors.partitioningBy(p -> p.stock() > 0));
+```
+
+**ចំណាំ៖** toMap ទម្រង់ពីរ parameters បោះ IllegalStateException ពេល Key ស្ទួន; merge function ត្រូវមានច្បាប់អាជីវកម្មច្បាស់។
+
+### 13.8. Primitive Streams, Statistics និង reduce
+
+**និយមន័យ៖** Int/Long/DoubleStream សម្រាប់លេខ; reduce ផ្សំ Elements តាម identity និង operator។
+
+```java
+long stock = products.stream().mapToLong(ProductSummary::stock).sum();
+IntSummaryStatistics stats = products.stream().mapToInt(ProductSummary::stock).summaryStatistics();
+int total = Stream.of(10, 20, 30).reduce(0, Integer::sum); // 60
+```
+
+**ចំណាំ៖** Identity និង associative operator ត្រូវត្រឹមត្រូវ។ កុំ reduce ដោយកែ List រួម; ប្រើ collect។ sum អាច overflow ប្រភេទនោះ; statistics count=0 ត្រូវប្រុងប្រយ័ត្ន min/max។
+
+### 13.9. Laziness និង Single Use
+
+**និយមន័យ៖** Intermediate Operations មិន traverse ភ្លាម; Stream មួយប្រើបញ្ចប់បានម្ដង។
+
+```java
+Stream<Integer> pipeline = Stream.of(1, 2, 3).filter(n -> n > 1);
+List<Integer> values = pipeline.toList();
+// pipeline.count(); // IllegalStateException
+```
+
+**ចំណាំ៖** Optimization អាចរំលង intermediate calls ខ្លះ; peek មិនត្រូវដាក់ការងារអាជីវកម្មសំខាន់។ កុំសន្មតថា count តែង traverse។
+
+### 13.10. Side Effects, Resource Streams និង Parallel
+
+**និយមន័យ៖** កុំកែ Source កំពុង traverse; file stream ត្រូវ close; parallel មិនលឿនជានិច្ច។
+
+```java
+try (Stream<String> lines = Files.lines(path)) {
+    long nonblank = lines.filter(s -> !s.isBlank()).count();
+}
+int sum = IntStream.rangeClosed(1, 100).parallel().sum();
+```
+
+**ចំណាំ៖** Parallel ត្រូវ stateless/non-interfering operations និង reduction ត្រឹមត្រូវ។ forEach មិនធានាលំដាប់; forEachOrdered គោរពលំដាប់បើមាន។ មិនប្រើជំនួសការរចនា DB/API background jobs។
+**ចំណុចគន្លឹះ៖** filter ជ្រើស, map បម្លែង, flatMap រាបជាន់, terminal យកលទ្ធផល; ជ្រើស Loop បើអានច្បាស់ជាង។
+
+## 14. Optional
+
+**និយមន័យ៖** Optional<T> មានតម្លៃ non-null មួយ ឬគ្មានតម្លៃ ដើម្បីបង្ហាញ absence នៅក្នុង Return Type។
+**កូដ៖** `modern/OptionalDemo.java`, `ProductCatalog.java`។
+
+### 14.1. of, ofNullable និង empty
+
+**និយមន័យ៖** of ទាមទារ non-null; ofNullable បម្លែង null ទៅ empty; empty បង្កើត absence។
+
+```java
+Optional<String> present = Optional.of("Dara");
+Optional<String> missing = Optional.ofNullable(null);
+Optional<String> empty = Optional.empty();
+// Optional.of(null); // NullPointerException
+```
+
+### 14.2. ifPresent, Checks និង get
+
+**និយមន័យ៖** ifPresent ធ្វើសកម្មភាពពេលមានតម្លៃ; ifPresentOrElse មាន action ទាំងពីរករណី។
+
+```java
+name.ifPresentOrElse(System.out::println, () -> System.out.println("Missing"));
+boolean hasValue = name.isPresent();
+boolean absent = name.isEmpty();
+```
+
+**ចំណាំ៖** get លើ Empty បោះ NoSuchElementException; កុំហៅដោយសន្មតថាមាន។
+
+### 14.3. orElse និង orElseGet
+
+**និយមន័យ៖** orElse ទទួលតម្លៃបម្រុងដែល argument ត្រូវវាយតម្លៃជាមុន; orElseGet ទទួល Supplier ហៅតែ Empty។
+
+```java
+String first = name.orElse(loadDefault());
+String second = name.orElseGet(() -> loadDefault());
+```
+
+**ចំណាំ៖** បើ name មាន Dara, first នៅតែ Dara ប៉ុន្តែ loadDefault ត្រូវបានហៅ; second មិនហៅ fallback។
+
+### 14.4. orElseThrow
+
+**និយមន័យ៖** យកតម្លៃបើមាន; បើ Empty បោះ Exception។
+
+```java
+ProductSummary product = catalog.findByCode("P001")
+        .orElseThrow(() -> new ProductNotFoundException("P001"));
+```
+
+**ចំណាំ៖** ក្នុង Project, Exception នេះនៅ OptionalDemo.ProductNotFoundException។ ទម្រង់គ្មាន Argument បោះ NoSuchElementException។
+
+### 14.5. map, filter និង flatMap
+
+**និយមន័យ៖** បម្លែង/ពិនិត្យតែពេលមានតម្លៃ; flatMap កុំឱ្យ Optional ជាន់គ្នាពេល mapper Return Optional។
+
+```java
+String result = Optional.of("   ").map(String::trim)
+        .filter(s -> !s.isEmpty()).orElse("Unknown");
+Optional<String> flat = Optional.of(" A ").flatMap(s -> Optional.of(s.trim()));
+```
+
+**ចំណាំ៖** map mapper Return null → Empty; flatMap mapper Return null → Exception។ Empty String, 0, false នៅតែជាតម្លៃ present។ Exceptions ពី mapper មិនត្រូវ catch ស្វ័យប្រវត្តិ។
+
+### 14.6. or, stream និង Primitive Optionals
+
+**និយមន័យ៖** or ផ្ដល់ Optional fallback; stream បម្លែងទៅ 0/1 Element; primitive optionals សម្រាប់លេខ។
+
+```java
+Optional<ProductSummary> found = cacheLookup.or(() -> databaseLookup());
+List<String> names = results.stream().flatMap(Optional::stream).toList();
+OptionalDouble average = IntStream.empty().average(); // Empty មិនមែន 0
+```
+
+**ចំណុចគន្លឹះ៖** ជាទូទៅប្រើ Optional សម្រាប់ Return Type; កុំ Return null ពី Optional Method; កុំលាក់ DB failure ជា Empty; កុំប្រើ Optional ជា lock ឬប្រៀបធៀប identity ដោយ ==។
+
+## 15. Date/Time API
+
+**និយមន័យ៖** java.time ផ្ដល់ប្រភេទពេលវេលាដែលមានអត្ថន័យខុសៗគ្នា និងស្នូលជា Immutable។
+**កូដ៖** `modern/DateTimeDemo.java`, `ExpiryService.java`។
+
+### 15.1. LocalDate និង LocalTime
+
+**និយមន័យ៖** LocalDate រក្សាឆ្នាំ/ខែ/ថ្ងៃ; LocalTime រក្សាម៉ោងក្នុងថ្ងៃ គ្មាន Zone។
+
+```java
+LocalDate date = LocalDate.of(2026, 11, 28);
+LocalDate delivery = date.plusDays(3); // 2026-12-01; date ដើមនៅដដែល
+LocalTime opening = LocalTime.of(8, 30);
+```
+
+**ការប្រើប្រាស់៖** ថ្ងៃកំណើត/ថ្ងៃដឹក និងម៉ោងបើកហាង។ LocalTime បូកឆ្លងអធ្រាត្រមិនរក្សាចំនួនថ្ងៃ។
+
+### 15.2. LocalDateTime និង Instant
+
+**និយមន័យ៖** LocalDateTime មាន Date និង Time តែគ្មាន Zone/Offset; Instant ជាចំណុចពេលវេលាលើ Timeline។
+
+```java
+LocalDateTime appointment = LocalDateTime.of(2026, 12, 1, 9, 30);
+Instant createdAt = Instant.parse("2026-11-28T03:00:00Z");
+```
+
+**ចំណាំ៖** LocalDateTime មិនមែន UTC ស្វ័យប្រវត្តិ; ប្រើ Instant សម្រាប់ event timestamp ដែលជាក់លាក់។
+
+### 15.3. ZoneId, ZonedDateTime និង OffsetDateTime
+
+**និយមន័យ៖** ZoneId មានច្បាប់តំបន់; Offset ជាចំនួនខុសពី UTC; ZonedDateTime មានតំបន់ និងកាលបរិច្ឆេទម៉ោង។
+
+```java
+ZonedDateTime local = createdAt.atZone(ZoneId.of("Asia/Phnom_Penh")); // 10:00 +07
+ZonedDateTime utc = local.withZoneSameInstant(ZoneOffset.UTC);
+Instant same = OffsetDateTime.parse("2026-11-28T10:00:00+07:00").toInstant();
+```
+
+**ចំណាំ៖** isEqual ប្រៀបធៀប Instant; equals របស់ ZonedDateTime ពិនិត្យ local time/offset/zone ផង។
+
+### 15.4. DST Gap និង Overlap
+
+**និយមន័យ៖** Gap គឺម៉ោង Local មិនមាន; Overlap គឺ Local Time មួយមាន Offsets ពីរ។
+
+```java
+ZoneId zone = ZoneId.of("America/New_York");
+LocalDateTime local = LocalDateTime.of(2026, 11, 1, 1, 30);
+ZonedDateTime earlier = local.atZone(zone);
+ZonedDateTime later = earlier.withLaterOffsetAtOverlap();
+```
+
+**ចំណាំ៖** atZone មាន default resolution សម្រាប់ gap/overlap; appointments សំខាន់ត្រូវគោលការណ៍ច្បាស់។ Code/Tests ប្រើ zone rules របស់ JDK។
+
+### 15.5. Formatting និង Strict Parsing
+
+**និយមន័យ៖** format បម្លែងទៅ text; parse បម្លែង text ទៅ Date/Time។
+
+```java
+DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+        .withResolverStyle(ResolverStyle.STRICT);
+LocalDate parsed = LocalDate.parse("28/11/2026", formatter);
+```
+
+**ចំណាំ៖** 31/02 ត្រូវបដិសេធ។ MM=ខែ, mm=នាទី, HH=24h, hh=12h, YYYY=week-based year មិនដូច uuuu។ Formatter Immutable/Thread-safe។
+
+### 15.6. Duration, Period និង ChronoUnit
+
+**និយមន័យ៖** Duration ជាវិនាទី/nanoseconds; Period ជាឆ្នាំ/ខែ/ថ្ងៃ; ChronoUnit អាចរាប់ unit រវាងពេលពីរ។
+
+```java
+Duration timeout = Duration.ofMinutes(15);
+Period interval = Period.between(startDate, endDate);
+long days = ChronoUnit.DAYS.between(startDate, endDate);
+```
+
+**ចំណាំ៖** Period.getDays ជាផ្នែកថ្ងៃ មិនមែនសរុបថ្ងៃ។ DST អាចធ្វើឱ្យ +1 calendar day ខុសពី +24h។
+
+### 15.7. Expiry Boundary និង Clock
+
+**និយមន័យ៖** Clock ជាប្រភពម៉ោងដែលអាចផ្ដល់ពីខាងក្រៅ ដើម្បីសាកល្បងដោយមិនពឹងម៉ោងម៉ាស៊ីន។
+
+```java
+Clock fixed = Clock.fixed(Instant.parse("2026-11-28T03:00:00Z"), ZoneOffset.UTC);
+boolean expired = !Instant.now(fixed).isBefore(expiresAt);
+```
+
+**ចំណាំ៖** isAfter មួយមុខមិនរួមករណីស្មើ។ Clock.fixed មិនប្ដូរម៉ោងម៉ាស៊ីន; គ្រាន់តែផ្ដល់ពេលថេរដល់អ្នកប្រើ Clock នោះ។
+**ចំណុចគន្លឹះ៖** ជ្រើសប្រភេទតាមអត្ថន័យ; ចាប់លទ្ធផល plus/minus; កុំសន្មតថា DateTime/DB Column រក្សា Zone ឱ្យស្វ័យប្រវត្តិ។
+
+## 16. Records
+
+**និយមន័យ៖** Class ពិសេសសម្រាប់ data carriers; Java ផ្ដល់ fields, accessors, canonical constructor, equals/hashCode/toString តាម Components។
+**កូដ៖** `modern/ProductSummary.java`, `OrderSummary.java`, `ApiResponse.java`, `RecordsDemo.java`។
+
+### 16.1. Declaration និង Accessors
+
+**និយមន័យ៖** Components ប្រកាសក្នុង record header; Fields private final និង accessor ឈ្មោះដូច Component។
+
+```java
+record Summary(String code, String name) { }
+Summary product = new Summary("P001", "Coffee");
+String name = product.name(); // មិនមែន getName()
+```
+
+### 16.2. Generated Equality និង toString
+
+**និយមន័យ៖** Default equals គិត Record Type និង Components ទាំងអស់; hashCode គោរព equality; toString បង្ហាញ Components។
+
+```java
+Summary first = new Summary("P001", "Coffee");
+Summary second = new Summary("P001", "Coffee");
+boolean identity = first == second; // false
+boolean equal = first.equals(second); // true
+```
+
+**ចំណាំ៖** កុំ Log Record មាន Secret/Password។ Array Components មិន deep compare មាតិកាដោយស្វ័យប្រវត្តិ។
+
+### 16.3. Compact Constructor
+
+**និយមន័យ៖** ផ្ដល់ validation/normalization មុន Java assigns fields ពី Parameters។
+
+```java
+record Summary(String code) {
+    Summary {
+        if (code == null || code.isBlank()) throw new IllegalArgumentException("Code required");
+        code = code.trim();
+    }
+}
+```
+
+**ចំណាំ៖** មិន assign this.code ក្នុង Compact Body; គ្មាន validation ដោយស្វ័យប្រវត្តិពី Record ទេ។
+
+### 16.4. Methods និង Additional Constructors
+
+**និយមន័យ៖** Record អាចមាន Methods/Static Members; Constructor បន្ថែមត្រូវ delegate ទៅ Constructor ផ្សេងរបស់ Record។
+
+```java
+record Summary(String code, long cents) {
+    Summary(String code) { this(code, 0); }
+    String label() { return code + ":" + cents; }
+}
+```
+
+**ចំណាំ៖** Record final មិនអាចមាន subclass ឬ extends Class ផ្សេង; អាច implements Interface; គ្មាន instance fields បន្ថែមក្រៅ Components។
+
+### 16.5. Shallow Immutability និង Defensive Copy
+
+**និយមន័យ៖** final Reference មិនធ្វើឱ្យ Object ខាងក្នុង Immutable; Defensive Copy ការពារចំណងជាមួយ structure ដើម។
+
+```java
+record Order(List<String> codes) {
+    Order { codes = List.copyOf(codes); }
+}
+```
+
+**ចំណាំ៖** Copy មិនចម្លង Constructor; វា snapshot List structure និងបដិសេធ null list/elements។ Mutable Product ខាងក្នុងនៅតែអាចកែបាន បើ Element មិន immutable។
+
+### 16.6. Generic Records និងការប្រើប្រាស់
+
+**និយមន័យ៖** Record អាចប្រកាស Type Parameter សម្រាប់ response/DTO/projection។
+
+```java
+record Response<T>(String message, T data) { }
+Response<List<ProductSummary>> response = new Response<>("Success", products);
+```
+
+**ចំណាំ៖** Generic T មិនត្រូវ deep freeze ស្វ័យប្រវត្តិ។ Record មិនសមជំនួសគ្រប់ mutable entity/service ឬ standard JPA entity។
+**ចំណុចគន្លឹះ៖** ជ្រើស Record ពេលអត្ថន័យជា data carrier; validate ក្នុង Constructor; copy mutable components; ពិចារណាថា equality ទាំង Components សមអាជីវកម្មឬអត់។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
-equals/hashCode → Immutability → Modern Java → JVM/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។
+equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី Modern Java៖ JVM/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។
 
 មេរៀនថ្មីនីមួយៗនឹងបន្ថែមនិយមន័យ Syntax ឧទាហរណ៍ ការប្រើប្រាស់ និងចំណុចគន្លឹះ តាមទម្រង់លេខធំ/លេខរងដូចឯកសារនេះ។

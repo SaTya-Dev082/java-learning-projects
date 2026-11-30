@@ -30,7 +30,8 @@
 - Generics៖ បានរៀនគ្រប់ចំណុចក្នុង session និងបង្កើត whole-session demo, runtime checks និង compile rejection checks។
 - និយមន័យខ្លីពីមេរៀនដំបូង៖ SHORT_DEFINITIONS_KH.md។
 - Collections៖ ចំណុច 1–5 បានពន្យល់ក្នុងឆាត; តាមសំណើអ្នករៀន ចំណុច 6–12 បញ្ចប់ជានិយមន័យខ្លីក្នុង note និង whole-session code។
-- ជំហានបន្ទាប់៖ ពិនិត្យកូដ Collections; បន្ទាប់គឺ equals/hashCode លម្អិត និង Immutability។ មិនទាន់បញ្ជាក់ការយល់ចំណុចដែលរៀនតាម note ឬការអនុវត្តដោយខ្លួនឯងថាបញ្ចប់ទេ។
+- Modern Java: explained all six sections; whole-session demos and checks added. User requested moving to Stage 3 before completing detailed Stage-2 equals/hashCode and Immutability; those remain deferred.
+- Next: review ModernJavaDemo and practise; independent learner completion has not been confirmed.
 - Project សម្រាប់អនុវត្តនៅពេលក្រោយ៖ ប្រព័ន្ធគ្រប់គ្រងការបញ្ជាទិញ និងស្តុកទំនិញ។
 
 ## ផែនការតាមដាន
@@ -42,7 +43,7 @@
 |---|---|---|---|
 | 1 | Java OOP: Class, Object, Encapsulation, Inheritance, Polymorphism, Abstraction, Interface, Composition | កំពុងរៀន | កំពុងធ្វើ |
 | 2 | Advanced Java: Exceptions, Generics, Collections, equals/hashCode, Immutability | កំពុងរៀន | កំពុងធ្វើ |
-| 3 | Modern Java: Lambda, Functional Interface, Streams, Optional, Date/Time, Records | មិនទាន់ចាប់ផ្ដើម | មិនទាន់ធ្វើ |
+| 3 | Modern Java: Lambda, Functional Interface, Streams, Optional, Date/Time, Records | កំពុងរៀន | កំពុងធ្វើ |
 | 4 | JVM, Stack/Heap, Garbage Collection, Threads, Concurrency | មិនទាន់ចាប់ផ្ដើម | មិនទាន់ធ្វើ |
 | 5 | SOLID, Dependencies, Coupling/Cohesion, Design Patterns, Maven, Git | មិនទាន់ចាប់ផ្ដើម | មិនទាន់ធ្វើ |
 | 6 | Client/Server, HTTP, JSON, REST, SQL, Relationships, Indexes, Transactions | មិនទាន់ចាប់ផ្ដើម | មិនទាន់ធ្វើ |
@@ -99,3 +100,13 @@
 - Note៖ SHORT_DEFINITIONS_KH.md section 10 (10.1–10.25)។
 - Run៖ python3 scripts/check-collections.py ពី folder learning; ក្នុង VS Code run CollectionsDemo ឬ StoreCollectionsDemo។
 - ការអនុវត្តដោយអ្នករៀន៖ កំពុងធ្វើ មិនទាន់បញ្ជាក់ថាបញ្ចប់។
+
+## Modern Java - 2026-11-30
+
+- Theory covered: Lambda; Functional Interfaces/Method References; Stream API; Optional; Date/Time; Records.
+- Review: bound/unbound method references; lazy/single-use streams; map/flatMap; eager orElse; immutable dates; equality at expiry; defensive copies and record interfaces.
+- Code: src/main/java/com/datajpa/learning/modern/; run ModernJavaDemo.main() or an individual demo.
+- Verification: python3 scripts/check-modern-java.py; runtime checks and 10 expected compile rejections passed.
+- Khmer definitions/syntax/examples: SHORT_DEFINITIONS_KH.md sections 11-16; flow explanations in modern/README.md.
+- Learner self-practice: in progress, not confirmed complete.
+- Teaching format: explain one complete major section per message, with a question set at the end; implement every topic of the agreed session and update numbered notes when coding is requested.
