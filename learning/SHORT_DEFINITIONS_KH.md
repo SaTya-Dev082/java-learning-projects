@@ -1835,8 +1835,164 @@ Response<List<ProductSummary>> response = new Response<>("Success", products);
 **ចំណាំ៖** Generic T មិនត្រូវ deep freeze ស្វ័យប្រវត្តិ។ Record មិនសមជំនួសគ្រប់ mutable entity/service ឬ standard JPA entity។
 **ចំណុចគន្លឹះ៖** ជ្រើស Record ពេលអត្ថន័យជា data carrier; validate ក្នុង Constructor; copy mutable components; ពិចារណាថា equality ទាំង Components សមអាជីវកម្មឬអត់។
 
+## 17. JVM និង Memory: Stack/Heap និង Garbage Collection
+
+**និយមន័យ៖** សិក្សារបៀបដំណើរការ Bytecode, Method Frames, References និងការគ្រប់គ្រងអាយុកាល Objects។
+**កូដ៖** `runtime/memory/ReferenceDemo.java`, `CacheDemo.java`។ ផ្នែកនេះដាច់ពី Threads/Concurrency ដែលមិនទាន់អនុវត្ត។
+
+### 17.1. JVM, JRE និង JDK
+
+**និយមន័យ៖** JVM ដំណើរការ Bytecode; JRE ជាគំនិត Runtime មាន JVM/Libraries; JDK បន្ថែមឧបករណ៍អភិវឌ្ឍ។
+
+```sh
+javac Hello.java
+java Hello
+```
+
+**ចំណាំ៖** JDK សម័យថ្មីមិនចាំបាច់ចែកចាយ JRE ដាច់ដោយឡែក។ Source .java → javac → .class → JVM។
+
+### 17.2. Class Loading, Linking និង Initialization
+
+**និយមន័យ៖** JVM Load Class, Link (រួមមាន verification/preparation/resolution) និង Initialize តាមច្បាប់ពេលត្រូវការ។
+
+```java
+class Settings {
+    static final java.util.List<String> VALUES = new java.util.ArrayList<>();
+}
+```
+
+**ចំណាំ៖** Static initialization ខាងលើបង្កើត List នៅពេល Class ត្រូវ Initialize។ Symbol resolution អាចពន្យារទៅពេលប្រើ។
+
+### 17.3. Interpreter និង JIT
+
+**និយមន័យ៖** Interpreter ប្រតិបត្តិ Bytecode; JIT អាច Compile កូដទៅ Machine Code នៅ Runtime ដើម្បី Optimize។
+
+```sh
+javap -c -classpath target/memory-lesson com.datajpa.learning.runtime.memory.ReferenceDemo
+```
+
+**ចំណាំ៖** javap បង្ហាញ Bytecode មិនមែន JIT Machine Code។ មិនមែន Method ទាំងអស់ត្រូវ JIT ភ្លាមៗ។
+
+### 17.4. Stack និង Frames
+
+**និយមន័យ៖** Java Thread មាន Stack សម្រាប់ Method Calls; Frame មាន local values/references, operand stack និងព័ត៌មានពាក់ព័ន្ធ។
+
+```java
+static int add(int a, int b) {
+    int result = a + b;
+    return result;
+}
+```
+
+**ការប្រើប្រាស់៖** add() មាន invocation frame ដែលបញ្ចប់ពេលត្រឡប់; ជួយយល់ Stack Trace និង Recursion។
+
+### 17.5. Heap និង Object References
+
+**និយមន័យ៖** Objects/Arrays ជាទូទៅស្ថិតក្នុង Heap តាមគំរូ JVM; Local Variable អាចផ្ទុក Reference ទៅ Object។
+
+```java
+Product first = new Product("Coffee");
+Product second = first;
+```
+
+**ចំណាំ៖** ចម្លង Reference មិនចម្លង Object។ Primitive Fields ក៏ជាផ្នែកនៃ Object មិនមែន primitives ទាំងអស់នៅ Stack។ JIT អាច Optimize Allocation ដូច្នេះគំរូមិនធានាទីតាំងរូបវន្តគ្រប់ករណី។
+
+### 17.6. Pass-by-Value
+
+**និយមន័យ៖** Java ចម្លងតម្លៃ Argument; សម្រាប់ Object គឺចម្លង Reference។
+
+```java
+static void rename(Product product) { product.setName("Tea"); }
+static void replace(Product product) { product = new Product("Milk"); }
+```
+
+**លទ្ធផល៖** rename កែ shared Object; replace កែតែ Parameter Reference មិនប្ដូរ Variable អ្នកហៅ។ Primitive Parameter ក៏ជាតម្លៃចម្លងដែរ។
+
+### 17.7. Static State និង Cache Retention
+
+**និយមន័យ៖** Static Field ជាប់នឹង Class ដែល Load; Collection ដែលវាយោងទៅអាចរក្សា Objects លើសអាយុ Method ដើម។
+
+```java
+static final List<Product> CACHE = new ArrayList<>();
+// ក្នុង Method:
+// CACHE.add(product);
+// CACHE.clear();
+```
+
+**ចំណាំ៖** final មិនធ្វើឱ្យ List Immutable ឬមាន Size Limit។ clear ដក entries មិនលុប List Object ឬធានា GC ភ្លាមៗ។
+
+### 17.8. GC និង Reachability
+
+**និយមន័យ៖** GC អាចប្រមូល Objects ដែលលែង reachable តាម References រក្សាឱ្យរស់ពី GC Roots ដូចជា live frames/runtime structures។
+
+```java
+Product first = new Product("Coffee");
+Product second = first;
+first = null;
+System.out.println(second.getName()); // នៅតែប្រើបាន
+```
+
+**ចំណាំ៖** null មួយ Reference មិនលុប Object។ បើគ្មានផ្លូវ reachable ទៀត Object អាចត្រូវ GC ប៉ុន្តែមិនធានាពេល។ Cycles ដែលទាំងអស់ unreachable ក៏អាចប្រមូលបាន។ កុំ test អាស្រ័យលើ GC timing ឬ System.gc()។
+
+### 17.9. Memory Leak
+
+**និយមន័យ៖** Objects លែងចាំបាច់តាមអាជីវកម្ម តែនៅ reachable ហើយរក្សា Memory យូរជាងត្រូវការ។
+
+```java
+// CACHE.add(product); // បើរក្សាឥតឈប់ ដោយគ្មាន eviction/expiration អាចបង្កបញ្ហា
+```
+
+**ការប្រើប្រាស់៖** កំណត់ cache size/lifetime; ដក listeners និង state ដែលលែងប្រើ។ GC មិនអាចសន្និដ្ឋានច្បាប់អាជីវកម្មថា Objects នោះមិនចាំបាច់។
+
+### 17.10. Resource Cleanup ខុសពី GC
+
+**និយមន័យ៖** GC គ្រប់គ្រង Object Memory; close បញ្ចប់ការប្រើធនធានតាម API ដូច File/Connection។
+
+```java
+try (BufferedReader reader = Files.newBufferedReader(path)) {
+    System.out.println(reader.readLine());
+}
+```
+
+**ចំណាំ៖** កុំរង់ចាំ GC ឬប្រើ finalize() សម្រាប់ cleanup; finalization ជាយន្តការចាស់ deprecated for removal។
+
+### 17.11. StackOverflowError និង OutOfMemoryError
+
+**និយមន័យ៖** StackOverflowError ពាក់ព័ន្ធ stack មិនគ្រប់; OutOfMemoryError ពាក់ព័ន្ធ JVM មិនអាចបំពេញការស្នើ Memory ប្រភេទមួយ។
+
+```java
+// កុំ Run សម្រាប់ test ធម្មតា:
+// static void repeat() { repeat(); } // unbounded recursion អាច StackOverflowError
+```
+
+**ចំណាំ៖** OOM មិនមែនតែ Heap; អាច metadata/native/thread resources។ Demo មិនបង្ខំ errors ទាំងនេះ។ រកមូលហេតុ ជំនួស catch Error ហើយសន្មតថាអាចបន្តសុវត្ថិភាព។
+
+### 17.12. JVM Options និង GC Logs
+
+**និយមន័យ៖** -Xms initial Heap, -Xmx maximum Heap; HotSpot -Xlog:gc សម្រាប់ GC events។
+
+```sh
+java -Xms16m -Xmx64m -Xlog:gc -cp target/memory-lesson com.datajpa.learning.runtime.memory.CacheDemo
+```
+
+**ចំណាំ៖** ជា Syntax ឧទាហរណ៍ មិនមែន production sizing។ Total Process Memory អាចធំជាង Heap។ Demo តូចអាចមិនមាន collection event។
+
+### 17.13. Diagnostics
+
+**និយមន័យ៖** ឧបករណ៍ JDK ជួយមើល Process, Heap និង Thread Frames ដើម្បីស៊ើបមូលហេតុមុនកែ settings។
+
+```sh
+jcmd -l
+jcmd <pid> GC.heap_info
+jcmd <pid> Thread.print
+```
+
+**ចំណាំ៖** <pid> ជា placeholder ត្រូវជំនួសលេខ Process ដែលអ្នកគ្រប់គ្រង។ Heap dumps/JFR ជាជម្រើសបន្ថែម; dumps អាចមានទិន្នន័យក្នុង Memory និងចំណាយធនធាន។ មិនបាន attach ទៅ Process អ្នកប្រើក្នុងមេរៀននេះទេ។
+
+**ចំណុចគន្លឹះ៖** Java pass-by-value; References ច្រើនអាចទៅ Object តែមួយ; Method បញ្ចប់មិនធានា Object បាត់; Reachability និង GC timing ខុសគ្នា; បិទ resources ដាច់ពី GC។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
-equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី Modern Java៖ JVM/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។
+equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។
 
 មេរៀនថ្មីនីមួយៗនឹងបន្ថែមនិយមន័យ Syntax ឧទាហរណ៍ ការប្រើប្រាស់ និងចំណុចគន្លឹះ តាមទម្រង់លេខធំ/លេខរងដូចឯកសារនេះ។

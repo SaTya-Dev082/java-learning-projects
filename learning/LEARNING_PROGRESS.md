@@ -44,7 +44,7 @@
 | 1 | Java OOP: Class, Object, Encapsulation, Inheritance, Polymorphism, Abstraction, Interface, Composition | កំពុងរៀន | កំពុងធ្វើ |
 | 2 | Advanced Java: Exceptions, Generics, Collections, equals/hashCode, Immutability | កំពុងរៀន | កំពុងធ្វើ |
 | 3 | Modern Java: Lambda, Functional Interface, Streams, Optional, Date/Time, Records | កំពុងរៀន | កំពុងធ្វើ |
-| 4 | JVM, Stack/Heap, Garbage Collection, Threads, Concurrency | មិនទាន់ចាប់ផ្ដើម | មិនទាន់ធ្វើ |
+| 4 | JVM, Stack/Heap, Garbage Collection, Threads, Concurrency | កំពុងរៀន | កំពុងធ្វើ |
 | 5 | SOLID, Dependencies, Coupling/Cohesion, Design Patterns, Maven, Git | មិនទាន់ចាប់ផ្ដើម | មិនទាន់ធ្វើ |
 | 6 | Client/Server, HTTP, JSON, REST, SQL, Relationships, Indexes, Transactions | មិនទាន់ចាប់ផ្ដើម | មិនទាន់ធ្វើ |
 | 7 | Spring Core: IoC, DI, Beans, ApplicationContext, Configuration, Scopes, Lifecycle | មិនទាន់ចាប់ផ្ដើម | មិនទាន់ធ្វើ |
@@ -110,3 +110,11 @@
 - Khmer definitions/syntax/examples: SHORT_DEFINITIONS_KH.md sections 11-16; flow explanations in modern/README.md.
 - Learner self-practice: in progress, not confirmed complete.
 - Teaching format: explain one complete major section per message, with a question set at the end; implement every topic of the agreed session and update numbered notes when coding is requested.
+
+## JVM/Memory - current practice
+
+- User updated the implementation cadence: implement after each major topic inside a stage; do not wait until the whole stage ends. Keep each practice small and readable.
+- JVM/Stack/Heap/GC theory explained; review answers and independent practice not yet confirmed.
+- Small demos: runtime/memory/ReferenceDemo and CacheDemo; verified by compilation, execution and javap bytecode inspection.
+- Note: SHORT_DEFINITIONS_KH.md section 17. Next topic: Threads/Concurrency, separate implementation.
+- No forced GC, resource exhaustion, dumps or attachments to external processes.
