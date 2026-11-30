@@ -2115,6 +2115,137 @@ worker.start();
 
 **ចំណុចគន្លឹះ៖** run មិនចាប់ផ្ដើម Thread ថ្មី; join រង់ចាំបញ្ចប់; interrupt ជាកិច្ចសហការ; Worker failure មិនត្រូវ Main catch ដោយផ្ទាល់។ ការចែករំលែក Mutable State ត្រូវការការពារ ដែលជាផ្នែកបន្ទាប់។
 
+## 19. Shared State និង Thread Safety
+
+**និយមន័យ៖** រក្សាភាពត្រឹមត្រូវពេល Threads ច្រើនចូលប្រើ Mutable State ដូចគ្នា។
+**កូដ៖** `runtime/safety/`។ Run Demo នីមួយៗ ឬ `python3 scripts/check-thread-safety.py` ពី learning។
+
+### 19.1. Race Condition និង Lost Update
+
+**និយមន័យ៖** លទ្ធផលត្រឹមត្រូវអាស្រ័យលើ interleaving; lost update កើតពេលការកែថ្មីត្រូវការសរសេរផ្សេងគ្របពីលើ។
+
+```java
+count++; // Read -> add -> write; មិន Atomic
+```
+
+**ឧទាហរណ៍៖** Threads ពីរអាន 0 ហើយសរសេរ 1 ដូចគ្នា → លទ្ធផល 1 មិនមែន 2។ CounterDemo ប្រើ latch ដើម្បីបង្ហាញ interleaving នេះដោយចេតនា។
+
+### 19.2. synchronized Method
+
+**និយមន័យ៖** Instance synchronized method ប្រើ Monitor របស់ this ដើម្បីការពារ Critical Section។
+
+```java
+public synchronized boolean reserve(int quantity) {
+    if (quantity <= 0) throw new IllegalArgumentException("Invalid quantity");
+    if (quantity > stock) return false;
+    stock -= quantity;
+    return true;
+}
+```
+
+**ចំណាំ៖** Check និង Update ត្រូវនៅជាមួយគ្នា។ Getter ពាក់ព័ន្ធប្រើ Lock ដដែល; object ផ្សេងមាន Lock ផ្សេង។
+
+### 19.3. synchronized Block និង Lock Identity
+
+**និយមន័យ៖** Block ការពារតាម Object ជាក់លាក់មួយ។ Lock Objects ផ្សេងគ្នាមិន exclude គ្នា។
+
+```java
+private final Object lock = new Object();
+// ក្នុង Method:
+// synchronized (lock) { count++; }
+```
+
+**ចំណាំ៖** កុំបង្កើត new Object ជា lock រាល់ការហៅបើការពារ State ដូចគ្នា។ ដោះ Lock ស្វ័យប្រវត្តិពេល Exception ប៉ុន្តែមិន rollback State។
+
+### 19.4. Atomicity, Visibility និង Happens-before
+
+**និយមន័យ៖** Atomicity ធ្វើ operation ជាឯកតា; Visibility ធានាអ្នកអានឃើញការកែតាម Memory Model។ Happens-before ជាច្បាប់ ordering/visibility មិនមែនលំដាប់ Console។
+
+```java
+// Thread A: synchronized (lock) { value = 10; }
+// Thread B: synchronized (lock) { System.out.println(value); }
+```
+
+**ចំណាំ៖** Unlock មុន និង Lock ដដែលបន្ទាប់មាន visibility relationship; វាមិនកំណត់ថា Thread ណានឹងបាន Lock មុន។
+
+### 19.5. volatile
+
+**និយមន័យ៖** ផ្ដល់ Visibility/Ordering សម្រាប់ Field; មិនធ្វើ compound operation ឱ្យ Atomic។
+
+```java
+private volatile boolean running = true;
+// Worker: while (running) { ... }
+// Controller: running = false;
+```
+
+**ចំណាំ៖** volatile int count++ នៅតែមិន Atomic។ Flag មិន wake blocked Thread; ការងារកំពុង sleep ប្រើ interruption តាមកិច្ចសន្យា។
+
+### 19.6. AtomicInteger
+
+**និយមន័យ៖** ផ្ដល់ Atomic Operations លើ int មួយ ដូចជា increment និង conditional update។
+
+```java
+AtomicInteger count = new AtomicInteger();
+int fresh = count.incrementAndGet();
+int old = count.getAndIncrement();
+int total = count.addAndGet(5);
+```
+
+**ចំណាំ៖** get() ពិនិត្យ < limit រួច incrementAndGet ដាច់ពីគ្នាមិន Atomic ជា workflow ទេ។ AtomicMapDemo បង្ហាញករណីនេះ។
+
+### 19.7. compareAndSet
+
+**និយមន័យ៖** កែតម្លៃថ្មីតែបើតម្លៃបច្ចុប្បន្នស្មើ expected; Return true បើបានកែ។
+
+```java
+AtomicInteger stock = new AtomicInteger(10);
+boolean changed = stock.compareAndSet(10, 7); // true
+boolean stale = stock.compareAndSet(10, 5);   // false
+```
+
+**ចំណាំ៖** CAS loop ជាជម្រើសសម្រាប់ single-value updates; ច្បាប់ពាក់ព័ន្ធ Fields ច្រើនអាចងាយយល់ដោយ Lock រួម។
+
+### 19.8. ConcurrentHashMap និង Per-key Update
+
+**និយមន័យ៖** Thread-safe collection Methods មិនធានា multi-call business operation ទាំងមូល។ compute អនុវត្ត remapping atomically សម្រាប់ Key នោះ។
+
+```java
+stocks.compute("P001", (code, current) -> {
+    if (current == null || current <= 0) throw new IllegalArgumentException("Not enough stock");
+    return current - 1;
+});
+```
+
+**ចំណាំ៖** កុំធ្វើ slow API calls ឬ recursive map updates ក្នុង function។ មិនមែនជា transaction រវាង Keys ឬ DB។
+
+### 19.9. Deadlock និង Lock Ordering
+
+**និយមន័យ៖** Threads រង់ចាំ Locks ដែលគ្នាកាន់ហើយបន្តមិនបាន។ លំដាប់កាន់ Locks ដូចគ្នាជួយជៀស opposing cycle។
+
+```java
+synchronized (first) {
+    synchronized (second) {
+        // រាល់ operation ដែលត្រូវការទាំងពីរគោរពលំដាប់នេះ
+    }
+}
+```
+
+**ចំណាំ៖** កុំ join Worker ខណៈកាន់ Lock ដែល Worker ត្រូវការ; ជៀស I/O យូរខណៈកាន់ Lock។ LockOrderDemo មិនបង្កើត deadlock ដោយចេតនា។
+
+### 19.10. Scope និងការជ្រើសរើស
+
+**និយមន័យ៖** ជ្រើសការពារតាម State/Invariant ដែលត្រូវរក្សា មិនមែនតាមការដាក់ synchronized គ្រប់ Method។
+
+```java
+// Local value មិនចែករំលែក: thread confinement
+// Immutable data: អានចែករំលែកដោយគ្មាន mutation
+// Flag: volatile; counter: AtomicInteger; compound invariant: same shared lock
+```
+
+**ចំណាំ៖** synchronized ក្នុង JVM A មិនការពារ JVM B ទេ។ Stock ក្នុង DB ចែករំលែកច្រើន Servers ត្រូវ database concurrency/transactions។ InventoryDemo ប្រើ Objects ដាច់ពីគ្នាត្រឹមបង្ហាញ Lock Scope មិនមែន test ពិតរបស់ Servers។
+
+**ចំណុចគន្លឹះ៖** Lock ដដែល និង Critical Section គ្រប់គ្រាន់; volatile មិនជំនួស atomic update; thread-safe Methods មិនធានា workflow; process-local Locks មិនមែន distributed/database Locks។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។

@@ -128,3 +128,13 @@
 - Next: shared-state thread safety and synchronization. Executors/Futures/Virtual Threads remain later topics.
 - Independent practice completion is not confirmed.
 - Detailed equals/hashCode and Immutability were explained with syntax in chat; user explicitly requested no additional implementation for those two topics.
+
+## Shared state / thread safety - implementation
+
+- Theory covered: race/lost updates, synchronized methods/blocks, atomicity/visibility, volatile, AtomicInteger/CAS, concurrent map workflows, deadlock prevention and confinement.
+- Learner answered volatile increment and check/update correctly. Different-lock exclusion and cross-JVM lock scope were corrected; review via demos.
+- Small demos in runtime/safety: CounterDemo, InventoryDemo, AtomicMapDemo, VolatileStopDemo, LockOrderDemo.
+- Verified by python3 scripts/check-thread-safety.py, including coordinated unsafe interleavings and stock 10 with 16 requests.
+- Note section 19 and README explain code and limits. No actual deadlock or cross-server database test was run.
+- Next: ExecutorService and task results (Future), keeping implementation per major topic small.
+- Independent learner practice remains in progress, not confirmed complete.
