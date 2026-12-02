@@ -2246,6 +2246,141 @@ synchronized (first) {
 
 **ចំណុចគន្លឹះ៖** Lock ដដែល និង Critical Section គ្រប់គ្រាន់; volatile មិនជំនួស atomic update; thread-safe Methods មិនធានា workflow; process-local Locks មិនមែន distributed/database Locks។
 
+## 20. ExecutorService, Callable និង Future
+
+**និយមន័យ៖** ExecutorService គ្រប់គ្រង Tasks; Callable ផ្ដល់លទ្ធផល; Future តំណាងឱ្យលទ្ធផល/បរាជ័យ/ការស្នើ Cancel។
+**កូដ៖** `runtime/executors/` មាន ResultsDemo, TimeoutCancelDemo, BulkTasksDemo, ShutdownDemo។
+
+### 20.1. Thread Pool និង Task
+
+**និយមន័យ៖** Pool ប្រើ Workers ប្រតិបត្តិ Tasks ដែលទទួលបាន; Tasks លើសអាចរង់ចាំក្នុង Queue។
+
+```java
+ExecutorService executor = Executors.newFixedThreadPool(2);
+Runnable action = () -> System.out.println("Running");
+Callable<String> report = () -> "Report ready";
+```
+
+**ចំណាំ៖** Runnable.run Return void មិន declare checked Exception; Callable.call Return T និងអាចបោះ Exception។ Fixed pool Queue គ្មានដែនកំណត់ដែលអ្នកបានកំណត់ ដូច្នេះត្រូវប្រុងប្រយ័ត្ន Memory Growth។
+
+### 20.2. execute និង submit
+
+**និយមន័យ៖** execute ផ្ញើ Runnable គ្មាន Future; submit ផ្ញើ Task ហើយ Return Future។
+
+```java
+executor.execute(action);
+Future<String> future = executor.submit(report);
+Future<?> done = executor.submit(action);
+```
+
+**ចំណាំ៖** done.get Return null ពេលជោគជ័យសម្រាប់ overload នេះ។ កុំបោះចោល Future បើត្រូវដឹង failure។
+
+### 20.3. get និង Worker Failure
+
+**និយមន័យ៖** get រង់ចាំលទ្ធផល; Task បរាជ័យត្រូវបានបញ្ជូនជា ExecutionException ដែលរក្សា Cause ដើម។
+
+```java
+try {
+    String result = future.get();
+} catch (ExecutionException exception) {
+    Throwable cause = exception.getCause();
+} catch (InterruptedException exception) {
+    Thread.currentThread().interrupt();
+}
+```
+
+**ចំណាំ៖** submit មិនមែន Method យក Cause; getCause ទើបត្រឹមត្រូវ។ InterruptedException ខាងលើកើតលើអ្នករង់ចាំ មិន Cancel Worker ស្វ័យប្រវត្តិ។
+
+### 20.4. Timeout និង Cancellation
+
+**និយមន័យ៖** Timeout បញ្ឈប់ការរង់ចាំរបស់ get នោះ; cancel ស្នើបញ្ឈប់ Task តាមកិច្ចសន្យា Future។
+
+```java
+try {
+    String result = future.get(2, TimeUnit.SECONDS);
+} catch (TimeoutException exception) {
+    future.cancel(true);
+}
+```
+
+**ចំណាំ៖** snippet ត្រូវដោះស្រាយ InterruptedException/ExecutionException ផង។ cancel true Return មិនធានា Worker ឈប់រួច។ Future ដែល Cancel get បោះ CancellationException; Side Effects មិន rollback។
+
+### 20.5. isDone និង isCancelled
+
+**និយមន័យ៖** isDone ពិតពេល success/failure/cancel; isCancelled ពិតពេល Future ត្រូវបាន Cancel។
+
+```java
+boolean finished = future.isDone();
+boolean cancelled = future.isCancelled();
+```
+
+**ចំណាំ៖** Done មិនមែន Success; get/ការគ្រប់គ្រងលទ្ធផលបញ្ជាក់ការបរាជ័យ។
+
+### 20.6. Shutdown និង Lifecycle
+
+**និយមន័យ៖** shutdown ឈប់ Tasks ថ្មី ទុកដែលទទួលរួចបន្ត; awaitTermination រង់ចាំ; shutdownNow ព្យាយាម Interrupt និង Return Tasks មិនទាន់ចាប់ផ្ដើម។
+
+```java
+executor.shutdown();
+if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+    executor.shutdownNow();
+}
+```
+
+**ចំណាំ៖** ត្រូវដោះស្រាយ InterruptedException។ shutdownNow មិនធានាឈប់ និងមិន Cancel Futures របស់ queued wrappers ដែលបានដកចេញស្វ័យប្រវត្តិ។
+
+### 20.7. Java 21 try-with-resources
+
+**និយមន័យ៖** ExecutorService AutoCloseable អាចគ្រប់គ្រង Lifecycle ក្នុង scope; close បិទហើយរង់ចាំបញ្ចប់។
+
+```java
+try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+    Future<String> result = executor.submit(() -> "Ready");
+    System.out.println(result.get());
+}
+```
+
+**ចំណាំ៖** close អាច Block យូរបើ Task មិនឈប់។ កុំ close shared/framework executor ក្នុង Method ដែលមិនមែនជាម្ចាស់ Lifecycle។
+
+### 20.8. invokeAll និង invokeAny
+
+**និយមន័យ៖** invokeAll រង់ចាំទាំងអស់ ហើយ Return Futures តាម input order; invokeAny Return លទ្ធផលជោគជ័យមួយ។
+
+```java
+List<Future<String>> all = executor.invokeAll(List.of(firstTask, secondTask));
+String one = executor.invokeAny(List.of(firstTask, secondTask));
+```
+
+**ចំណាំ៖** invokeAll failure ត្រូវ get លើ Future នីមួយៗ; timed overload Cancel unfinished tasks។ invokeAny មិនយក failure ដំបូងជាលទ្ធផលទេ ហើយ Cancel Tasks ដែលមិនចាំបាច់តាមកិច្ចសន្យា។
+
+### 20.9. Bounded Queue និង Rejection
+
+**និយមន័យ៖** Queue មាន Capacity Limit ជួយកំណត់ការងាររង់ចាំ; rejection policy កំណត់ពេល Executor មិនទទួល Task។
+
+```java
+ThreadPoolExecutor executor = new ThreadPoolExecutor(
+        1, 1, 0, TimeUnit.MILLISECONDS,
+        new ArrayBlockingQueue<>(1), new ThreadPoolExecutor.AbortPolicy());
+```
+
+**ចំណាំ៖** pool ពេញ ឬ shutdown អាច RejectedExecutionException។ គោលការណ៍ queue/backpressure ត្រូវជ្រើសតាម resources មិនមែន copy លេខក្នុង Demo ទៅ production។
+
+### 20.10. Project Practices
+
+**និយមន័យ៖** គ្រប់គ្រង deadline, failure និង ownership របស់ Task ឱ្យច្បាស់។
+
+```java
+Future<String> first = executor.submit(firstTask);
+Future<String> second = executor.submit(secondTask);
+// Submit both before waiting when tasks are independent.
+String a = first.get();
+String b = second.get();
+```
+
+**ចំណាំ៖** កុំរង់ចាំ child tasks ក្នុង saturated pool ដូចគ្នា; Executor មិនធ្វើឱ្យ shared state thread-safe; in-memory queue មិន durable; retries លើ side effects ត្រូវ idempotency។
+
+**ចំណុចគន្លឹះ៖** Callable Return result; Future.get Report failure តាម ExecutionException/getCause; Timeout មិន Cancel; Done មិន Success; Shutdown មិន forced kill។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។

@@ -138,3 +138,11 @@
 - Note section 19 and README explain code and limits. No actual deadlock or cross-server database test was run.
 - Next: ExecutorService and task results (Future), keeping implementation per major topic small.
 - Independent learner practice remains in progress, not confirmed complete.
+
+## ExecutorService / Callable / Future - 2026-12-02
+
+- Theory and small implementation completed: task contracts, execute/submit, Future results/errors, timeout/cancellation, bulk tasks, graceful/forced shutdown and bounded rejection.
+- Learner answers were correct except original failure retrieval: use ExecutionException.getCause(), not submit().
+- Code: runtime/executors; four independent demos verified by python3 scripts/check-executors.py.
+- Note: SHORT_DEFINITIONS_KH.md section 20; README explains exact task flow and cleanup.
+- Independent learner practice not yet confirmed. Next candidate: CompletableFuture for asynchronous composition; Virtual Threads later.
