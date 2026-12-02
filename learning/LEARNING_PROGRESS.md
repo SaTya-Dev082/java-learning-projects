@@ -146,3 +146,8 @@
 - Code: runtime/executors; four independent demos verified by python3 scripts/check-executors.py.
 - Note: SHORT_DEFINITIONS_KH.md section 20; README explains exact task flow and cleanup.
 - Independent learner practice not yet confirmed. Next candidate: CompletableFuture for asynchronous composition; Virtual Threads later.
+
+## CompletableFuture - 2026-12-02
+
+- Two small demos compiled and executed successfully; note section 21 added.
+- Learner understanding/self-practice not yet confirmed. Next: Virtual Threads.

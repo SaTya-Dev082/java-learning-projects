@@ -2381,6 +2381,53 @@ String b = second.get();
 
 **ចំណុចគន្លឹះ៖** Callable Return result; Future.get Report failure តាម ExecutionException/getCause; Timeout មិន Cancel; Done មិន Success; Shutdown មិន forced kill។
 
+## 21. CompletableFuture
+
+**និយមន័យ៖** ភ្ជាប់ការងារ និងលទ្ធផល asynchronous ជា stages។
+
+### 21.1. Creation និង Executor
+
+**និយមន័យ៖** supplyAsync Return value; runAsync Return Void។ ផ្ដល់ executor ដើម្បីគ្រប់គ្រង scheduling។
+
+```java
+CompletableFuture<String> f = CompletableFuture.supplyAsync(() -> "Ready", pool);
+```
+
+### 21.2. Transformation និង Composition
+
+**និយមន័យ៖** thenApply បម្លែង value; thenCompose ភ្ជាប់ function Return stage; thenCombine ផ្សំលទ្ធផលឯករាជ្យពីរ។
+
+```java
+product.thenCombine(fee, (name, cents) -> name + cents);
+product.thenCompose(name -> loadDetail(name));
+```
+
+**ចំណាំ៖** thenAccept ប្រើ value; thenRun គ្មាន input។ Non-Async មិនធានា Thread ជាក់លាក់។
+
+### 21.3. Completion និង Failure
+
+**និយមន័យ៖** exceptionally recover; handle បម្លែង success/failure; whenComplete សង្កេត។
+
+```java
+future.exceptionally(error -> "Fallback");
+future.whenComplete((value, error) -> report(value, error));
+```
+
+**ចំណាំ៖** join Block និងបោះ CompletionException; get អាច InterruptedException/ExecutionException។ allOf រង់ចាំទាំងអស់; anyOf អាចបញ្ចប់ដោយ failure មុនគេ មិនដូច invokeAny។
+
+### 21.4. Timeout និង Cancellation
+
+**និយមន័យ៖** orTimeout បញ្ចប់ exceptional; completeOnTimeout ផ្ដល់ fallback។ Methods ទាំងពីរប៉ះពាល់ Future ដដែល។
+
+```java
+future.orTimeout(2, TimeUnit.SECONDS);
+future.cancel(true);
+```
+
+**ចំណាំ៖** មិនធានាបញ្ឈប់ការងារពិត ឬ rollback; CompletableFuture.cancel មិនប្រើ flag ដើម្បី interrupt task ដូចការសន្មតពី Executor Future ទេ។ completedFuture/failedFuture សម្រាប់លទ្ធផលរួចហើយ; complete/completeExceptionally សម្រាប់ manual completion។
+
+**កូដ៖** runtime/futures; README ពន្យល់លំហូរ និងដែនកំណត់។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។
