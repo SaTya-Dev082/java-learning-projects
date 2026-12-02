@@ -159,3 +159,10 @@
 - Validation targets Java 21 bytecode on installed JDK 26; not a JDK 21 runtime test.
 - Learner self-practice/understanding not automatically marked complete.
 - Next: Stage 5 design/tools. Detailed equals/hashCode and Immutability remain theory/syntax only by user request.
+
+## Stage 5: Dependencies - 2026-12-03
+
+- Focus on practical Spring Boot design; peripheral advanced topics will be introduced briefly and deferred.
+- Dependency/coupling/cohesion/constructor injection explained; interface vs injection distinction corrected.
+- Added design/dependencies demo and fake-based checks; compilation and execution passed. Note section 23.
+- Next: practical SOLID. Learner self-practice not confirmed complete.

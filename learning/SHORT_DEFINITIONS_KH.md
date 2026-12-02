@@ -2476,6 +2476,65 @@ task.cancel(true); // Executor Future: request interruption, task must cooperate
 
 **កូដ៖** runtime/virtualthreads; README មានតារាងជ្រើសរើស និងកំហុសត្រូវរំលឹក។ ការអនុវត្តដោយអ្នករៀនមិនទាន់បញ្ជាក់ថាបញ្ចប់។
 
+## 23. Dependency, Coupling/Cohesion និង Constructor Injection
+
+**និយមន័យ៖** រៀបចំការងារ និងការពឹងគ្នារបស់ Classes ដើម្បីងាយកែ និងសាកល្បងក្នុង Spring Boot។
+
+### 23.1. Dependency
+
+**និយមន័យ៖** សមាសភាគដែល Class មួយត្រូវការប្រើដើម្បីធ្វើការ។
+
+```java
+private final NotificationService notifications;
+```
+
+**ឧទាហរណ៍៖** NotificationService ជា Dependency របស់ OrderService។
+
+### 23.2. Coupling និង Cohesion
+
+**និយមន័យ៖** Coupling ជាកម្រិតពឹងគ្នា; Cohesion ជាកម្រិតដែលការងារក្នុង Class ទាក់ទងគ្នា។
+
+```java
+notifications.send(recipient, "Order " + orderId + " confirmed");
+```
+
+**ចំណាំ៖** Service រៀបចំសារ; provider ផ្ញើ។ កុំដាក់ HTTP/SQL/email details ទាំងអស់ក្នុង Controller។ High cohesion មិនមែន Method មួយក្នុង Class មួយទេ។
+
+### 23.3. Constructor Injection
+
+**និយមន័យ៖** ផ្ដល់ Dependency ពីខាងក្រៅតាម Constructor ជំនួសបង្កើត provider ជាប់ខាងក្នុង។
+
+```java
+public OrderService(NotificationService notifications) {
+    this.notifications = Objects.requireNonNull(notifications);
+}
+```
+
+**ការប្រើប្រាស់៖** final field, dependencies ច្បាស់ និងងាយផ្ដល់ Fake។ មិនត្រូវការ Spring ដើម្បីធ្វើ DI។
+
+### 23.4. Contract និង Test Fake
+
+**និយមន័យ៖** Interface កំណត់កិច្ចសន្យា; injection ឱ្យអ្នកខាងក្រៅជ្រើស implementation។
+
+```java
+OrderService orders = new OrderService(new ConsoleNotification());
+// ក្នុង Test: new OrderService(fakeNotification)
+```
+
+**ចំណាំ៖** Interface មួយមុខមិនធ្វើឱ្យងាយផ្ដល់ Fake បើ Service នៅតែ new provider ខាងក្នុង។ Concrete-class injection ក៏ប្រើបាន; មិនត្រូវការ Interface សម្រាប់គ្រប់ Service។
+
+### 23.5. Spring Boot Responsibilities
+
+**និយមន័យ៖** Controller គ្រប់គ្រង HTTP; Service គ្រប់គ្រង business workflow; Repository ចូលប្រើទិន្នន័យ។
+
+```java
+// Controller -> Service -> Repository
+// Composition root ឬ Spring container ជាអ្នកភ្ជាប់ dependencies
+```
+
+**ចំណុចគន្លឹះ៖** បែងចែកទំនួលខុសត្រូវមានន័យ; កុំបង្កើត layers ទទេ។ DI មិនធានា thread safety/immutability។ Circular dependencies ឬ Constructor ធំពេកអាចជាសញ្ញាត្រូវពិនិត្យការរចនាឡើងវិញ។
+**កូដ៖** design/dependencies; DependencyChecks ប្រើ Fake ដើម្បីពិនិត្យ Message ដោយគ្មានការផ្ញើ Email ពិត។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។
