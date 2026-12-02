@@ -2428,6 +2428,54 @@ future.cancel(true);
 
 **កូដ៖** runtime/futures; README ពន្យល់លំហូរ និងដែនកំណត់។
 
+## 22. Virtual Threads និងសង្ខេបដំណាក់កាលទី៤
+
+**និយមន័យ៖** Thread ដែល JVM គ្រប់គ្រង សមសម្រាប់ Tasks ច្រើនរង់ចាំ I/O; មិនបង្កើន CPU ឬធនធានខាងក្រៅស្វ័យប្រវត្តិ។
+
+### 22.1. Creation និង Lifecycle
+
+```java
+Thread task = Thread.startVirtualThread(() -> System.out.println("Work"));
+task.join();
+```
+
+**ចំណាំ៖** ofVirtual().name(...).unstarted(...) អាចកំណត់មុន start។ Virtual Threads ជា daemon ដូច្នេះត្រូវរង់ចាំ/គ្រប់គ្រង lifecycle។
+
+### 22.2. Per-task Executor
+
+```java
+try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    Future<String> task = executor.submit(() -> "Ready");
+    System.out.println(task.get());
+}
+```
+
+**និយមន័យ៖** Thread ថ្មីសម្រាប់ Task មួយ មិនមែន Fixed Pool។ Shared State នៅតែត្រូវការការពារ។
+
+### 22.3. Resource Limits
+
+```java
+permits.acquire();
+try { useResource(); }
+finally { permits.release(); }
+```
+
+**និយមន័យ៖** Semaphore កំណត់អ្នកចូលប្រើធនធាន; release តែក្រោយ acquire ជោគជ័យ។ វាមិនកំណត់ចំនួន Tasks ដែលបាន submit ទាំងមូលទេ។
+
+### 22.4. Cancellation និង Pinning
+
+```java
+task.cancel(true); // Executor Future: request interruption, task must cooperate
+```
+
+**ចំណាំ៖** Pinning ពេល blocking ក្នុង synchronized អាចកើតក្នុង Java 21; runtime ថ្មីអាចខុស។ --release 21 មិនប្ដូរ runtime behavior។ កុំកាន់ lock ខណៈ slow I/O ដោយមិនគិត។
+
+### 22.5. Stage 4 Review
+
+**ចំណុចគន្លឹះ៖** Memory/GC, Threads, Shared State, Executor/Future, CompletableFuture និង Virtual Threads មានកូដរួច។ Future សម្រាប់ result; CompletableFuture សម្រាប់ composition; virtual threads សម្រាប់ waiting concurrency; shared locks/atomics សម្រាប់ invariants។ គ្មានមួយណាជំនួស DB transactions ឬ durable job system។
+
+**កូដ៖** runtime/virtualthreads; README មានតារាងជ្រើសរើស និងកំហុសត្រូវរំលឹក។ ការអនុវត្តដោយអ្នករៀនមិនទាន់បញ្ជាក់ថាបញ្ចប់។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។

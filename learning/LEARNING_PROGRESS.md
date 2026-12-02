@@ -151,3 +151,11 @@
 
 - Two small demos compiled and executed successfully; note section 21 added.
 - Learner understanding/self-practice not yet confirmed. Next: Virtual Threads.
+
+## Stage 4 closure - 2026-12-03
+
+- Agreed teaching/implementation scope completed: JVM/Memory, Threads, Shared State, Executors/Futures, CompletableFuture and Virtual Threads.
+- Three virtual-thread demos and stage review added; note section 22.
+- Validation targets Java 21 bytecode on installed JDK 26; not a JDK 21 runtime test.
+- Learner self-practice/understanding not automatically marked complete.
+- Next: Stage 5 design/tools. Detailed equals/hashCode and Immutability remain theory/syntax only by user request.
