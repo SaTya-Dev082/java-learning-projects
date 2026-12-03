@@ -166,3 +166,10 @@
 - Dependency/coupling/cohesion/constructor injection explained; interface vs injection distinction corrected.
 - Added design/dependencies demo and fake-based checks; compilation and execution passed. Note section 23.
 - Next: practical SOLID. Learner self-practice not confirmed complete.
+
+## Practical SOLID - 2026-12-03
+
+- All five principles explained with SRP/DIP emphasis. LSP null Optional contract misunderstanding corrected.
+- Added design/solid checkout quote, replaceable shipping policies, segregated reader/writer and shared contract checks.
+- Compile/run passed including missing products, invalid weight, null dependency, broken reader/policy and overflow. Note section 24.
+- Independent practice not yet confirmed. Next: selected Design Patterns for Spring Boot.

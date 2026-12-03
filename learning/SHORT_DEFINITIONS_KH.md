@@ -2535,6 +2535,68 @@ OrderService orders = new OrderService(new ConsoleNotification());
 **ចំណុចគន្លឹះ៖** បែងចែកទំនួលខុសត្រូវមានន័យ; កុំបង្កើត layers ទទេ។ DI មិនធានា thread safety/immutability។ Circular dependencies ឬ Constructor ធំពេកអាចជាសញ្ញាត្រូវពិនិត្យការរចនាឡើងវិញ។
 **កូដ៖** design/dependencies; DependencyChecks ប្រើ Fake ដើម្បីពិនិត្យ Message ដោយគ្មានការផ្ញើ Email ពិត។
 
+## 24. SOLID សម្រាប់ Spring Boot
+
+**និយមន័យ៖** គោលការណ៍រចនា ៥ សម្រាប់ភាពងាយកែ សាកល្បង និងថែទាំ; មិនមែនបញ្ជីបង្កើត Classes ឱ្យច្រើន។
+
+### 24.1. SRP — Single Responsibility
+
+**និយមន័យ៖** Class មានទំនួលខុសត្រូវស៊ីសង្វាក់គ្នា និងហេតុផលផ្លាស់ប្ដូរមួយប្រភេទសំខាន់។
+
+```java
+// CheckoutService: quote workflow
+// InMemoryProducts: data access
+// ShippingPolicy: shipping calculation
+```
+
+**ចំណាំ៖** មិនមែន Class មួយ Method មួយ; Controller មិនគួរលាយ HTTP/SQL/Email details ទាំងអស់។
+
+### 24.2. OCP — Open/Closed
+
+**និយមន័យ៖** ពង្រីក Behavior តាមចំណុចប្រែប្រួល ដោយកាត់បន្ថយការកែ Logic មានស្ថិរភាព។
+
+```java
+CheckoutService standard = new CheckoutService(reader, new StandardShipping());
+CheckoutService express = new CheckoutService(reader, new ExpressShipping());
+```
+
+**ចំណាំ៖** Checkout logic ដដែល; wiring អាចកែ។ មិនមែនកូដចាស់ហាមកែ ឬទាយគ្រប់ variation អនាគត។
+
+### 24.3. LSP — Liskov Substitution
+
+**និយមន័យ៖** Implementations ត្រូវអាចជំនួសគ្នាដោយគោរព behavior contract មិនមែន signature តែប៉ុណ្ណោះ។
+
+```java
+Optional<Product> findByCode(String code);
+// Missing product -> Optional.empty(), never null
+```
+
+**ចំណាំ៖** Return null បំពានកិច្ចសន្យាខាងលើ ហើយធ្វើឱ្យ caller បរាជ័យ។ Fake ក្នុង Test ត្រូវគោរពកិច្ចសន្យាដូច implementation ពិត។
+
+### 24.4. ISP — Interface Segregation
+
+**និយមន័យ៖** អ្នកប្រើកិច្ចសន្យាមិនគួរពឹងលើមុខងារដែលមិនត្រូវការ។
+
+```java
+interface ProductReader { Optional<Product> findByCode(String code); }
+interface ProductWriter { void save(Product product); }
+```
+
+**ចំណាំ៖** Checkout ទទួល Reader ប៉ុណ្ណោះ; មិនបង្ខំបំបែកគ្រប់ Interface ទៅ Method មួយ។
+
+### 24.5. DIP — Dependency Inversion
+
+**និយមន័យ៖** Business Logic និង external details ពឹងលើ Abstractions ដែលមានអត្ថន័យ។
+
+```java
+CheckoutService(ProductReader products, ShippingPolicy shipping) { ... }
+```
+
+**ចំណាំ៖** DIP ជាគោលការណ៍ទិសដៅ dependencies; DI ជាវិធីផ្ដល់ dependencies។ Constructor Injection មួយមុខមិនធានា DIP ទេ។
+
+**ចំណុចគន្លឹះ៖** ផ្ដោត SRP/DIP; ពង្រីកតាមបញ្ហាពិត; កុំ interfaces/layers ទទេ ឬការរចនាធំពេក។
+**កូដ៖** design/solid; SolidChecks ពិនិត្យ reader/policy contracts និង quote workflow។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។
