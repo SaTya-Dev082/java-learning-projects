@@ -2643,6 +2643,56 @@ ReportOptions options = ReportOptions.builder().title("Sales").maxRows(50).build
 **ចំណុចគន្លឹះ៖** ប្រើតាមតម្រូវការពិត; មិនត្រូវមាន Builder ឬ Strategy សម្រាប់គ្រប់ Class។
 **កូដ៖** design/patterns; PatternsChecks ផ្ទៀងផ្ទាត់កិច្ចសន្យា និង Validation ទាំងពីរផ្លូវ។
 
+## 26. Maven សម្រាប់ Spring Boot
+
+**និយមន័យ៖** គ្រប់គ្រង Dependencies និង Build តាម pom.xml។ មេរៀនពិត៖ docs/MAVEN_LESSON.md។
+
+### 26.1. Coordinates និង Dependencies
+
+**និយមន័យ៖** groupId/artifactId/version សម្គាល់ Artifact; dependencies បន្ថែម Libraries; transitive dependencies មកតាម Libraries ផ្សេង។
+
+```xml
+<dependency>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
+    <scope>runtime</scope>
+</dependency>
+```
+
+### 26.2. Scopes, Parent និង BOM
+
+**និយមន័យ៖** compile លំនាំដើម; runtime សម្រាប់ Run; test សម្រាប់ Tests; provided អាស្រ័យ Runtime/Packaging context។ Parent ផ្ដល់ Configuration; BOM គ្រប់គ្រង Versions; Starter ប្រមូល Dependencies សម្រាប់ Feature។
+
+```xml
+<scope>test</scope>
+```
+
+**ចំណាំ៖** dependencyManagement មិនបន្ថែម Library ដោយខ្លួនឯង។ Packaging Plugin អាចប៉ះពាល់ការដាក់ Dependencies ក្នុង Artifact។
+
+### 26.3. Wrapper និង Lifecycle
+
+**និយមន័យ៖** Wrapper កំណត់ Maven Version មិនមែន JDK។ verify រួម compile/test/package មុនវាតាម Plugin Configuration។
+
+```sh
+./mvnw --version
+./mvnw -Pmaven-lesson verify
+```
+
+**ចំណាំ៖** clean Lifecycle ដាច់ដោយឡែក; install ទៅ Local Artifact Repo; deploy ទៅ Remote Artifact Repo មិនចាប់ផ្ដើម Server។
+
+### 26.4. Plugins, Profiles និង Diagnostics
+
+**និយមន័យ៖** Plugin ធ្វើការងារ Build; Profile ជ្រើស Configuration; effective-pom បង្ហាញ Model ដែល Maven ប្រើ។
+
+```sh
+./mvnw dependency:tree
+./mvnw help:effective-pom
+```
+
+**ចំណាំ៖** MavenLessonTest ជា JUnit Test ដែល Surefire ស្គាល់; standalone Checks.main មិន Run ស្វ័យប្រវត្តិ។ Profile មេរៀនធ្វើ isolated test/package មិនជំនួស DB integration test។
+
+**លទ្ធផល៖** Lesson verify ជោគជ័យ; Default contextLoads បរាជ័យពេល DB/JPA initialize។ មិនបញ្ជាក់ថា Server Run បានដោយសារតែ JAR Build បានទេ។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។

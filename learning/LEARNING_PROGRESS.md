@@ -1,5 +1,7 @@
 # កំណត់ត្រាសិក្សា Java → Spring → Spring Boot
 
+បច្ចុប្បន្នភាព 2026-12-04 — Maven៖ Wrapper/Dependency Tree/Effective POM បានពិនិត្យ។ Default verify បរាជ័យក្នុង DB context test; profile maven-lesson verify ជោគជ័យ (JUnit 1 test និង Boot JAR)។ មើល docs/MAVEN_LESSON.md និង Note 26។ បន្ទាប់៖ Git workflow សម្រាប់ Project។ ការអនុវត្តដោយអ្នករៀនមិនទាន់បញ្ជាក់ថាបញ្ចប់។
+
 បច្ចុប្បន្នភាព 2026-12-04៖ Practical Patterns (Strategy/Resolver/Builder) មានកូដ និង Checks ជោគជ័យ។ Note ផ្នែក 25។ ត្រូវរំលឹកថា Constructor រក្សា Validation ទាំង Builder និង direct construction។ បន្ទាប់៖ Maven សម្រាប់ Spring Boot។ ការអនុវត្តដោយអ្នករៀនមិនទាន់បញ្ជាក់ថាបញ្ចប់។
 
 ចាប់ផ្ដើមតាមដាន៖ 2026-11-11

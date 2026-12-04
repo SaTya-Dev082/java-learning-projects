@@ -72,6 +72,31 @@
 		</dependency>
 	</dependencies>
 
+	<!-- Practice profile: isolated unit test; default database integration test remains unchanged. -->
+	<profiles>
+		<profile>
+			<id>maven-lesson</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+						<configuration>
+							<includes><include>**/MavenLessonTest.java</include></includes>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<configuration>
+							<mainClass>com.datajpa.learning.LearningApplication</mainClass>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 	<build>
 		<plugins>
 			<plugin>
