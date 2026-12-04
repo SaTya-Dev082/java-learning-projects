@@ -2597,6 +2597,52 @@ CheckoutService(ProductReader products, ShippingPolicy shipping) { ... }
 **ចំណុចគន្លឹះ៖** ផ្ដោត SRP/DIP; ពង្រីកតាមបញ្ហាពិត; កុំ interfaces/layers ទទេ ឬការរចនាធំពេក។
 **កូដ៖** design/solid; SolidChecks ពិនិត្យ reader/policy contracts និង quote workflow។
 
+## 25. Practical Design Patterns
+
+**និយមន័យ៖** គំរូរចនាសម្រាប់បញ្ហាដែលកើតញឹកញាប់ មិនមែន Library ឬកាតព្វកិច្ចប្រើគ្រប់ Feature។
+
+### 25.1. Strategy
+
+**និយមន័យ៖** ប្ដូររបៀបអនុវត្តតាមកិច្ចសន្យារួម។
+
+```java
+ShippingPolicy policy = new ExpressShipping();
+long fee = policy.feeCents(500);
+```
+
+**ការប្រើប្រាស់៖** Payment, Shipping, Discount។ កូដថ្មី reuse Strategies ក្នុង design/solid។
+
+### 25.2. Factory/Resolver
+
+**និយមន័យ៖** ប្រមូលការបង្កើត ឬជ្រើស Object នៅទីតាំងច្បាស់។ Resolver នេះជ្រើស Objects ដែលបានបង្កើតរួច។
+
+```java
+ShippingPolicy policy = resolver.resolve(ShippingResolver.Type.EXPRESS);
+```
+
+**ចំណាំ៖** Resolver ជ្រើស; Strategy គណនា។ Spring អាចបង្កើត Beans ប៉ុន្តែ Enum-key map ត្រូវ Configuration របស់យើង។ មិនមែន Abstract Factory/Factory Method ពេញលេញ។
+
+### 25.3. Builder
+
+**និយមន័យ៖** ប្រមូល Parameters ជាជំហាន រួច build បង្កើត Object។
+
+```java
+ReportOptions options = ReportOptions.builder().title("Sales").maxRows(50).build();
+```
+
+**ចំណាំ៖** Constructor រក្សា Validation ដើម្បីការពារទាំង Builder និងការបង្កើតផ្ទាល់។ Builder Return this សម្រាប់ chaining; មិនចែករំលែក mutable Builder រវាង Requests។
+
+### 25.4. Patterns ដែលគ្រាន់តែស្គាល់
+
+**និយមន័យ៖** Adapter បម្លែង API; Decorator រុំបន្ថែម Behavior; Observer ចែក Events; Singleton គ្រប់គ្រង Instance តាម scope រចនា។
+
+```java
+// Spring singleton scope: per container and bean definition, not globally one JVM instance.
+```
+
+**ចំណុចគន្លឹះ៖** ប្រើតាមតម្រូវការពិត; មិនត្រូវមាន Builder ឬ Strategy សម្រាប់គ្រប់ Class។
+**កូដ៖** design/patterns; PatternsChecks ផ្ទៀងផ្ទាត់កិច្ចសន្យា និង Validation ទាំងពីរផ្លូវ។
+
 ## ផ្នែកបន្ទាប់ក្នុងផែនការ — មិនទាន់បានរៀនពេញលេញ
 
 equals/hashCode លម្អិត និង Immutability (អ្នករៀនបានស្នើរំលងបណ្ដោះអាសន្ន)។ បន្ទាប់ពី JVM/Memory៖ Threads/Concurrency → Design/Tools → Web/Database → Spring Core → Spring Boot → Backend API → JPA/Hibernate → Security/Testing → Deployment/Operations។
